@@ -7,6 +7,13 @@ module.exports = (usuarioController, autenticar, autorizar) => {
     // Cadastro público de usuários
     router.post("/", usuarioController.criar);
 
+    // Consulta o perfil do próprio usuário autenticado
+    router.get(
+        "/me",
+        autenticar,
+        usuarioController.meuPerfil
+    );
+
     // Apenas administradores podem listar usuários
     router.get(
         "/",

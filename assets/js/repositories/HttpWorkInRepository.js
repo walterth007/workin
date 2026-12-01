@@ -146,20 +146,109 @@
       return res?.fotoUrl || dataUrl || '';
     }
 
-    async login(credentials) {
-      const res = await this.api.post('/auth/login', credentials);
-      if (res?.token && !res.requires2FA && !res.requiresVerification) {
-        this.api.setToken(res.token, credentials.remember !== false);
-      }
-      if (res?.user && !res.requires2FA && !res.requiresVerification) {
-        this.setSessionUser(res.user, credentials.remember !== false);
-      }
-      return res;
-    }
+   async login(credentials) {
+  if (!global.WorkIN.firebaseAuth) {
+    throw new Error('O serviço de autenticação Firebase não foi carregado.');
+  }
 
-    async register(payload) {
-      return this.api.post('/auth/cadastro', payload);
-    }
+  const lembrar = credentials.remember !== false;
+
+  // Autentica o usuário no Firebase
+  await global.WorkIN.firebaseAuth.login(
+    credentials.email,
+    credentials.password
+  );
+
+  // Obtém o token de autenticação
+  const token = await global.WorkIN.firebaseAuth.obterToken();
+
+  // Guarda o token para as requisições à API
+  this.api.setToken(token, lembrar);
+
+  try {
+    // Busca o perfil do usuário autenticado no backend
+    const resposta = await this.api.get('/usuarios/me');
+
+    const usuario = resposta.usuario || resposta;
+
+    const user = {
+      ...usuario,
+      id: usuario.id || usuario.uid,
+      uid: usuario.uid || usuario.id,
+      role: usuario.tipo === 'administrador'
+        ? 'admin'
+        : usuario.tipo
+    };
+
+    this.setSessionUser(user, lembrar);
+
+    return {
+      user,
+      requires2FA: false,
+      requiresVerification: false
+    };
+
+  } catch (erro) {
+    this.api.clearSession();
+    await global.WorkIN.firebaseAuth.logout();
+    throw erro;
+  }
+}
+
+   async register(payload) {
+  if (!global.WorkIN.firebaseAuth) {
+    throw new Error('O serviço de autenticação Firebase não foi carregado.');
+  }
+
+  const dadosCadastro = {
+    nome: payload.nome,
+    email: payload.email,
+    senha: payload.password,
+    tipo: payload.role
+  };
+
+  // Cria a conta no backend
+  await this.api.post('/usuarios', dadosCadastro);
+
+  // Autentica a nova conta no Firebase
+  await global.WorkIN.firebaseAuth.login(
+    payload.email,
+    payload.password
+  );
+
+  const token = await global.WorkIN.firebaseAuth.obterToken();
+
+  // Guarda o token para acessar a API
+  this.api.setToken(token, true);
+
+  try {
+    // Busca o perfil criado
+    const resposta = await this.api.get('/usuarios/me');
+    const usuario = resposta.usuario || resposta;
+
+    const user = {
+      ...usuario,
+      id: usuario.id || usuario.uid,
+      uid: usuario.uid || usuario.id,
+      role: usuario.tipo === 'administrador'
+        ? 'admin'
+        : usuario.tipo
+    };
+
+    this.setSessionUser(user, true);
+
+    return {
+      user,
+      requiresVerification: false,
+      requires2FA: false
+    };
+
+  } catch (erro) {
+    this.api.clearSession();
+    await global.WorkIN.firebaseAuth.logout();
+    throw erro;
+  }
+}
 
     async verifyCode(mode, email, code, novaSenha = '') {
       const res = await this.api.post('/auth/verificar-codigo', { mode, email, code, novaSenha });

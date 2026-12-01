@@ -247,14 +247,19 @@
             confirmPassword: document.getElementById('cadConfirmar')?.value,
             role: this.selectedRole
           });
-          if (fb) fb.textContent = '';
-          this.openTokenStep({
-            mode: 'verify',
-            email: res.user.email,
-            token: res.token || '',
-            title: 'Validação de Primeiro Acesso',
-            subtitle: `Confirme seu cadastro inserindo o código de 6 dígitos enviado para ${res.user.email}.`
-          });
+                    if (fb) fb.textContent = '';
+
+          if (this.service.repository.isHttp) {
+            this.afterLogin(res.user);
+          } else {
+            this.openTokenStep({
+              mode: 'verify',
+              email: res.user.email,
+              token: res.token || '',
+              title: 'Validação de Primeiro Acesso',
+              subtitle: `Confirme seu cadastro inserindo o código de 6 dígitos enviado para ${res.user.email}.`
+            });
+          }
         } catch (err) {
           if (fb) {
             fb.className = 'form-feedback error';

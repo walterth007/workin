@@ -6,6 +6,7 @@ class UsuarioController {
         this.criar = this.criar.bind(this);
         this.buscarPorId = this.buscarPorId.bind(this);
         this.listarTodos = this.listarTodos.bind(this);
+        this.meuPerfil = this.meuPerfil.bind(this);
     }
 
     removerDadosSensiveis(usuario) {
@@ -39,6 +40,25 @@ class UsuarioController {
         }
     }
 
+    async meuPerfil(req, res) {
+    try {
+        const usuario = req.usuario;
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: "Usuário não encontrado."
+            });
+        }
+
+        return res.status(200).json(
+            this.removerDadosSensiveis(usuario)
+        );
+    } catch (erro) {
+        return res.status(500).json({
+            mensagem: "Erro ao consultar perfil do usuário."
+        });
+    }
+}
     async buscarPorId(req, res) {
         try {
             const usuario = await this.usuarioService.buscarUsuarioPorId(
