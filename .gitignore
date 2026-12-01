@@ -1,3 +1,4 @@
+
 # Arquivos de sistema e editor
 .DS_Store
 Thumbs.db
@@ -5,3 +6,15 @@ Desktop.ini
 *.log
 .vscode/
 .idea/
+
+# Dependências
+node_modules/
+
+# Credenciais privadas do Firebase
+backend/credentials/
+**/workin-firebase-admin.json
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
