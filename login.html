@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | WorkIN</title>
+  <meta name="description" content="Acesse sua conta no WorkIN ou crie uma conta gratuita para salvar vagas e enviar candidaturas.">
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/Logo-WorkIN-Aba-Final.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script>
+    (function () {
+      try { document.documentElement.setAttribute('data-theme', localStorage.getItem('workin-theme') || 'light'); } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- NAVBAR MULTI-PÁGINAS PADRONIZADA -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="WorkIN Início">
+        <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN" class="brand-logo">
+        <div class="brand-text-group">
+          <span class="brand-name">Work<span class="brand-in">IN</span></span>
+          <span class="brand-tagline">Conectando você ao trabalho</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="index.html">Início</a></li>
+          <li><a href="vagas.html">Vagas</a></li>
+          <li><a href="sobre.html">Sobre</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Alternar tema" title="Alternar tema">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <a href="login.html" class="btn btn-primary btn-sm nav-hide-mobile">
+          <i class="fa-regular fa-user"></i> Entrar
+        </a>
+
+        <button type="button" class="menu-trigger" data-open-menu aria-label="Abrir menu">
+          <span>Menu</span>
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MENU LATERAL (MOBILE) -->
+  <div id="menuBackdrop" class="menu-backdrop" data-close-menu></div>
+  <aside id="menuLateral" class="menu-lateral" aria-label="Menu de navegação">
+    <div class="menu-topo">
+      <div class="menu-topo-brand">
+        <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN">
+        <h2>Work<span style="color:#FCC61D;">IN</span></h2>
+      </div>
+      <button type="button" class="fechar-menu" data-close-menu aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <ul>
+      <li><a href="index.html"><i class="fa-solid fa-house"></i> Início</a></li>
+      <li><a href="vagas.html"><i class="fa-solid fa-briefcase"></i> Vagas</a></li>
+      <li><a href="sobre.html"><i class="fa-solid fa-book-open"></i> Sobre</a></li>
+      <li><a href="login.html" class="active" data-close-menu><i class="fa-solid fa-user"></i> Minha conta</a></li>
+    </ul>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="auth-page">
+    <div class="container">
+      <div class="auth-shell">
+
+        <!-- PAINEL ESQUERDO (VISÍVEL NO DESKTOP) -->
+        <section class="auth-aside">
+          <div>
+            <div class="auth-aside-logo">
+              <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN">
+              <div>
+                <div style="font-family:'Montserrat',sans-serif;font-size:1.3rem;font-weight:800;">Work<span style="color:#FCC61D;">IN</span></div>
+                <div style="font-size:0.8rem;color:var(--text-muted);font-weight:500;">Conectando você ao trabalho</div>
+              </div>
+            </div>
+
+            <h1>Bem-vindo ao <span>WorkIN</span></h1>
+            <p class="auth-aside-lead">
+              Acesse sua conta para acompanhar candidaturas, guardar vagas favoritas ou publicar oportunidades na região de Matão.
+            </p>
+
+            <div class="auth-pillars">
+              <div class="auth-pillar">
+                <i class="fa-solid fa-briefcase"></i>
+                <div>
+                  <strong>Vagas em 10 áreas</strong>
+                  <span>Com salário e requisitos claros</span>
+                </div>
+              </div>
+              <div class="auth-pillar">
+                <i class="fa-solid fa-building"></i>
+                <div>
+                  <strong>Empresas da região</strong>
+                  <span>Contato direto com quem contrata</span>
+                </div>
+              </div>
+              <div class="auth-pillar">
+                <i class="fa-solid fa-shield-halved"></i>
+                <div>
+                  <strong>Acesso protegido</strong>
+                  <span>Validação em dois fatores (2FA)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="auth-aside-footer">
+            <span><i class="fa-solid fa-lock"></i> Conexão segura</span>
+            <span>Fatec Matão • DSM</span>
+          </div>
+        </section>
+
+        <!-- PAINEL DIREITO (APARECE DIRETO NO TOPO NO MOBILE) -->
+        <section class="auth-main">
+          <div id="authTabs" class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-tab-target="panelLogin">Entrar</button>
+            <button type="button" class="auth-tab" data-tab-target="panelCadastro">Criar conta</button>
+          </div>
+
+          <!-- 1. LOGIN -->
+          <div id="panelLogin" class="auth-panel active">
+            <h2>Entrar na conta</h2>
+            <p class="auth-sub">Use seu e-mail e senha para acessar o portal.</p>
+
+            <form id="formLogin" novalidate>
+              <div class="field-group">
+                <label for="loginEmail">E-mail</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-envelope lead-icon"></i>
+                  <input id="loginEmail" type="email" placeholder="seuemail@workin.com.br" required>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="loginSenha">Senha</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-lock lead-icon"></i>
+                  <input id="loginSenha" type="password" placeholder="Digite sua senha" required>
+                  <button type="button" class="eye-btn" data-toggle-pwd="loginSenha" aria-label="Mostrar senha">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="auth-row-between">
+                <label class="auth-check">
+                  <input id="loginRemember" type="checkbox" checked>
+                  <span>Manter conectado</span>
+                </label>
+                <button type="button" id="btnGoReset" class="link-btn">Esqueci minha senha</button>
+              </div>
+
+              <div id="loginFeedback" class="form-feedback" aria-live="polite"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+                Entrar
+              </button>
+            </form>
+
+            <div class="demo-box">
+              <strong>Contas de teste (sem banco conectado):</strong>
+              <div class="demo-quick-btns">
+                <button type="button" id="btnFillDemoCand" class="btn btn-outline btn-sm">Demo Candidato</button>
+                <button type="button" id="btnFillDemoEmp" class="btn btn-outline btn-sm">Demo Empresa (2FA)</button>
+                <button type="button" id="btnFillDemoAdmin" class="btn btn-outline btn-sm">Demo Admin (2FA)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. CADASTRO -->
+          <div id="panelCadastro" class="auth-panel">
+            <h2>Criar conta</h2>
+            <p class="auth-sub">Escolha seu perfil e preencha os campos abaixo.</p>
+
+            <div class="role-selector" role="radiogroup" aria-label="Tipo de conta" style="grid-template-columns:repeat(2,1fr);">
+              <button type="button" class="role-option selected" data-role="candidato">
+                <i class="fa-solid fa-user-tie"></i> Candidato
+              </button>
+              <button type="button" class="role-option" data-role="empresa">
+                <i class="fa-solid fa-building"></i> Empresa
+              </button>
+            </div>
+
+            <form id="formCadastro" novalidate>
+              <div class="field-group">
+                <label for="cadNome">Nome completo ou empresa</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-user lead-icon"></i>
+                  <input id="cadNome" type="text" placeholder="Ex.: Maria Oliveira" required>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="cadEmail">E-mail</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-envelope lead-icon"></i>
+                  <input id="cadEmail" type="email" placeholder="maria@email.com" required>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="cadTelefone">Telefone</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-phone lead-icon"></i>
+                    <input id="cadTelefone" type="tel" placeholder="(16) 99999-9999">
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="cadCidade">Cidade</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-location-dot lead-icon"></i>
+                    <input id="cadCidade" type="text" placeholder="Matão, SP">
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label for="cadSenha">Senha</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-lock lead-icon"></i>
+                    <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" required>
+                    <button type="button" class="eye-btn" data-toggle-pwd="cadSenha" aria-label="Mostrar senha">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="pwd-strength">
+                    <div class="pwd-bar"><div id="pwdBarFill" class="pwd-bar-fill"></div></div>
+                    <span id="pwdLabel" class="pwd-label">Mín. 6 caracteres</span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="cadConfirmar">Confirmar senha</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-lock lead-icon"></i>
+                    <input id="cadConfirmar" type="password" placeholder="Repita a senha" required>
+                    <button type="button" class="eye-btn" data-toggle-pwd="cadConfirmar" aria-label="Mostrar confirmação">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="cadFeedback" class="form-feedback" aria-live="polite"></div>
+
+              <button type="submit" class="btn btn-accent btn-lg" style="width:100%;">
+                Criar conta
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. RECUPERAR SENHA -->
+          <div id="panelReset" class="auth-panel">
+            <h2>Recuperar senha</h2>
+            <p class="auth-sub">Digite seu e-mail para gerar um código de 6 dígitos.</p>
+
+            <form id="formReset" novalidate>
+              <div class="field-group">
+                <label for="resetEmail">E-mail cadastrado</label>
+                <div class="input-wrap">
+                  <i class="fa-regular fa-envelope lead-icon"></i>
+                  <input id="resetEmail" type="email" placeholder="seuemail@workin.com.br" required>
+                </div>
+              </div>
+              <div id="resetFeedback" class="form-feedback" aria-live="polite"></div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-outline" data-back-login>Voltar</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">Enviar código</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 4. VERIFICAÇÃO DE TOKEN -->
+          <div id="panelToken" class="auth-panel">
+            <div class="token-shield" aria-hidden="true">
+              <span class="token-shield-ring"></span>
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 id="tokenTitle">Verificação de segurança</h2>
+            <p id="tokenSub" class="auth-sub">Digite o código de 6 dígitos.</p>
+
+            <div class="token-demo-banner">
+              Código de teste: <strong id="tokenDemoCode">000000</strong>
+            </div>
+
+            <form id="formToken" novalidate>
+              <div class="token-row" role="group" aria-label="Código de 6 dígitos">
+                <input type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="token-digit" aria-label="Dígito 1">
+                <input type="text" inputmode="numeric" maxlength="1" class="token-digit" aria-label="Dígito 2">
+                <input type="text" inputmode="numeric" maxlength="1" class="token-digit" aria-label="Dígito 3">
+                <input type="text" inputmode="numeric" maxlength="1" class="token-digit" aria-label="Dígito 4">
+                <input type="text" inputmode="numeric" maxlength="1" class="token-digit" aria-label="Dígito 5">
+                <input type="text" inputmode="numeric" maxlength="1" class="token-digit" aria-label="Dígito 6">
+              </div>
+
+              <div id="resetNewPwdBox" style="display:none;">
+                <div class="field-group">
+                  <label for="resetNovaSenha">Nova senha</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-lock lead-icon"></i>
+                    <input id="resetNovaSenha" type="password" placeholder="Nova senha (mín. 6 caracteres)">
+                    <button type="button" class="eye-btn" data-toggle-pwd="resetNovaSenha" aria-label="Mostrar nova senha">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="resetConfirmarSenha">Confirmar nova senha</label>
+                  <div class="input-wrap">
+                    <i class="fa-solid fa-lock lead-icon"></i>
+                    <input id="resetConfirmarSenha" type="password" placeholder="Repita a nova senha">
+                    <button type="button" class="eye-btn" data-toggle-pwd="resetConfirmarSenha" aria-label="Mostrar confirmação da nova senha">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="token-hint"><i class="fa-solid fa-bolt"></i> A validação acontece sozinha assim que você digitar o 6º dígito.</p>
+
+              <div id="tokenFeedback" class="form-feedback" aria-live="polite"></div>
+
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-outline" data-back-login>Cancelar</button>
+                <button type="submit" class="btn btn-accent" style="flex:1;">Validar código</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 5. CONTA LOGADA -->
+          <div id="panelProfile" class="auth-panel"></div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;">
+        <span>© 2026 WorkIN. Todos os direitos reservados.</span>
+        <span>Fatec Matão • DSM</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="workinToast" class="workin-toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils/AppChrome.js"></script>
+  <script src="assets/js/models/DomainModels.js"></script>
+  <script src="assets/js/dtos/WorkInDtos.js"></script>
+  <script src="assets/js/services/ApiClient.js"></script>
+  <script src="assets/js/repositories/WorkInRepository.js"></script>
+  <script src="assets/js/repositories/HttpWorkInRepository.js"></script>
+  <script src="assets/js/services/WorkInService.js"></script>
+  <script src="assets/js/controllers/NavSessionController.js"></script>
+  <script src="assets/js/controllers/AuthController.js"></script>
+</body>
+</html>

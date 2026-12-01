@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vagas | WorkIN</title>
+  <meta name="description" content="Veja todas as vagas abertas em empresas parceiras, filtre por área ou modalidade e envie sua candidatura.">
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/Logo-WorkIN-Aba-Final.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script>
+    (function () {
+      try { document.documentElement.setAttribute('data-theme', localStorage.getItem('workin-theme') || 'light'); } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- NAVBAR MULTI-PÁGINAS PADRONIZADA -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand" aria-label="WorkIN Início">
+        <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN" class="brand-logo">
+        <div class="brand-text-group">
+          <span class="brand-name">Work<span class="brand-in">IN</span></span>
+          <span class="brand-tagline">Conectando você ao trabalho</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="index.html">Início</a></li>
+          <li><a href="vagas.html" class="active">Vagas</a></li>
+          <li><a href="sobre.html">Sobre</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Alternar tema" title="Alternar tema">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <a href="login.html" class="btn btn-primary btn-sm nav-hide-mobile">
+          <i class="fa-regular fa-user"></i> Entrar
+        </a>
+
+        <button type="button" class="menu-trigger" data-open-menu aria-label="Abrir menu">
+          <span>Menu</span>
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MENU LATERAL (MOBILE) -->
+  <div id="menuBackdrop" class="menu-backdrop" data-close-menu></div>
+  <aside id="menuLateral" class="menu-lateral" aria-label="Menu de navegação">
+    <div class="menu-topo">
+      <div class="menu-topo-brand">
+        <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN">
+        <h2>Work<span style="color:#FCC61D;">IN</span></h2>
+      </div>
+      <button type="button" class="fechar-menu" data-close-menu aria-label="Fechar menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <ul>
+      <li><a href="index.html"><i class="fa-solid fa-house"></i> Início</a></li>
+      <li><a href="vagas.html" class="active" data-close-menu><i class="fa-solid fa-briefcase"></i> Vagas</a></li>
+      <li><a href="sobre.html"><i class="fa-solid fa-book-open"></i> Sobre</a></li>
+      <li><a href="login.html"><i class="fa-solid fa-user"></i> Minha conta</a></li>
+    </ul>
+
+    <div class="menu-drawer-footer">
+      <a href="login.html" class="btn btn-accent">Entrar ou criar conta</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- TOPO COMPACTO + FILTROS -->
+    <section class="page-top">
+      <div class="container">
+        <div class="page-top-row">
+          <div>
+            <h1>Vagas abertas</h1>
+            <p>Filtre por cargo, área, modalidade ou regime de contratação.</p>
+          </div>
+          <button id="btnApenasSalvas" type="button" class="saved-toggle">
+            <i class="fa-solid fa-bookmark"></i>
+            <span>Salvas (<strong id="savedCountBadge">0</strong>)</span>
+          </button>
+        </div>
+
+        <div class="vagas-filters-wrap">
+          <div class="vagas-filters-grid">
+            <div class="filter-input-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="filtroBusca" type="text" placeholder="Cargo, empresa ou cidade..." aria-label="Buscar vaga">
+            </div>
+
+            <div class="filter-input-box">
+              <i class="fa-solid fa-layer-group"></i>
+              <select id="filtroArea" aria-label="Filtrar por área">
+                <option value="Todas">Todas as áreas</option>
+                <option value="Tecnologia">Tecnologia</option>
+                <option value="Indústria">Indústria</option>
+                <option value="Agronegócio">Agronegócio</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Design">Design e Marketing</option>
+                <option value="Logística">Logística</option>
+                <option value="Construção">Construção Civil</option>
+                <option value="Educação">Educação</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Energia">Energia Sustentável</option>
+              </select>
+            </div>
+
+            <div class="filter-input-box">
+              <i class="fa-solid fa-laptop-house"></i>
+              <select id="filtroModalidade" aria-label="Filtrar por modalidade">
+                <option value="Todas">Modalidade</option>
+                <option value="Remoto">Remoto</option>
+                <option value="Híbrido">Híbrido</option>
+                <option value="Presencial">Presencial</option>
+              </select>
+            </div>
+
+            <div class="filter-input-box">
+              <i class="fa-solid fa-file-contract"></i>
+              <select id="filtroContrato" aria-label="Filtrar por contrato">
+                <option value="Todos">Regime</option>
+                <option value="CLT">CLT</option>
+                <option value="PJ">PJ</option>
+                <option value="Estágio">Estágio</option>
+                <option value="Temporário">Temporário</option>
+              </select>
+            </div>
+
+            <button id="btnResetFiltros" type="button" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-rotate-left"></i> Limpar
+            </button>
+          </div>
+
+          <div class="filter-bar-meta">
+            <span id="vagasTotalCount" class="vagas-count">Carregando...</span>
+            <div class="filter-sort-wrap">
+              <label for="filtroOrdenacao"><i class="fa-solid fa-arrow-down-wide-short"></i> Ordenar</label>
+              <select id="filtroOrdenacao" aria-label="Ordenar vagas">
+                <option value="recentes">Mais recentes</option>
+                <option value="maior-salario">Maior salário</option>
+                <option value="az">A–Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTA + DETALHE -->
+    <section class="vagas-workspace">
+      <div class="container">
+        <div id="splitLayout" class="split-layout">
+          <div id="vagasMasterList" class="vagas-master-list" aria-label="Lista de vagas"></div>
+          <aside id="vagaDetailPanel" class="vaga-detail-panel" aria-label="Detalhes da vaga"></aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER COMPACTO -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <div class="footer-brand">
+            <img src="assets/img/Logo-WorkIN-Aba-Final.svg" alt="WorkIN">
+            <h2>Work<span>IN</span></h2>
+          </div>
+          <p>Conectando quem procura emprego às empresas que estão contratando na região.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Páginas</h3>
+          <ul>
+            <li><a href="index.html">Início</a></li>
+            <li><a href="vagas.html">Vagas</a></li>
+            <li><a href="sobre.html">Sobre nós</a></li>
+            <li><a href="login.html">Entrar</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Para empresas</h3>
+          <ul>
+            <li><a href="login.html">Publicar vagas</a></li>
+            <li><a href="vagas.html">Ver oportunidades</a></li>
+            <li><a href="sobre.html">Sobre o projeto</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Redes sociais</h3>
+          <div class="redes-icons">
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://github.com/WorkIN-Fatec/workin" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 WorkIN. Todos os direitos reservados.</span>
+        <span>Fatec Matão • DSM</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="workinToast" class="workin-toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils/AppChrome.js"></script>
+  <script src="assets/js/models/DomainModels.js"></script>
+  <script src="assets/js/dtos/WorkInDtos.js"></script>
+  <script src="assets/js/services/ApiClient.js"></script>
+  <script src="assets/js/repositories/WorkInRepository.js"></script>
+  <script src="assets/js/repositories/HttpWorkInRepository.js"></script>
+  <script src="assets/js/services/WorkInService.js"></script>
+  <script src="assets/js/components/CustomSelect.js"></script>
+  <script src="assets/js/controllers/NavSessionController.js"></script>
+  <script src="assets/js/controllers/VagasController.js"></script>
+</body>
+</html>

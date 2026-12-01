@@ -1,0 +1,7 @@
+# Arquivos de sistema e editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+.vscode/
+.idea/
