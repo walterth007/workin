@@ -1,38 +1,91 @@
 
 const Usuario = require("../src/models/Usuario");
+const Empresa = require("../src/models/Empresa");
+const PerfilCandidato = require("../src/models/PerfilCandidato");
+const Vaga = require("../src/models/Vaga");
+const Candidatura = require("../src/models/Candidatura");
 
-const UsuarioRepository = require("../src/repositories/UsuarioRepository");
-const EmpresaRepository = require("../src/repositories/EmpresaRepository");
-const PerfilCandidatoRepository = require("../src/repositories/PerfilCandidatoRepository");
-const VagaRepository = require("../src/repositories/VagaRepository");
-const CandidaturaRepository = require("../src/repositories/CandidaturaRepository");
-
-const UsuarioService = require("../src/services/UsuarioService");
-const EmpresaService = require("../src/services/EmpresaService");
-const VagaService = require("../src/services/VagaService");
 const CandidaturaService = require("../src/services/CandidaturaService");
 
 async function testarCandidaturaService() {
-    // 1. Criar os Repositories
-    const usuarioRepository = new UsuarioRepository();
-    const empresaRepository = new EmpresaRepository();
-    const perfilRepository = new PerfilCandidatoRepository();
-    const vagaRepository = new VagaRepository();
-    const candidaturaRepository = new CandidaturaRepository();
+    // 1. Criar armazenamentos simulados em memória
+    const usuarios = new Map();
+    const empresas = new Map();
+    const perfis = new Map();
+    const vagas = new Map();
+    const candidaturas = new Map();
 
-    // 2. Criar os Services
-    const usuarioService = new UsuarioService(usuarioRepository);
+    // 2. Simular os repositórios
+    const usuarioRepository = {
+        async buscarPorId(id) {
+            return usuarios.get(id) || null;
+        }
+    };
 
-    const empresaService = new EmpresaService(
-        empresaRepository,
-        usuarioRepository
-    );
+    const empresaRepository = {
+        async buscarPorId(id) {
+            return empresas.get(id) || null;
+        },
 
-    const vagaService = new VagaService(
-        vagaRepository,
-        empresaRepository
-    );
+        async buscarPorUsuarioId(usuarioId) {
+            return [...empresas.values()].find(
+                empresa => empresa.usuarioId === usuarioId
+            ) || null;
+        }
+    };
 
+    const perfilRepository = {
+        async buscarPorUsuarioId(usuarioId) {
+            return perfis.get(usuarioId) || null;
+        }
+    };
+
+    const vagaRepository = {
+        async buscarPorId(id) {
+            return vagas.get(id) || null;
+        }
+    };
+
+    const candidaturaRepository = {
+        async criar(dados) {
+            const candidatura = new Candidatura({
+                ...dados,
+                id: `candidatura_${candidaturas.size + 1}`
+            });
+
+            candidaturas.set(candidatura.id, candidatura);
+            return candidatura;
+        },
+
+        async buscarPorId(id) {
+            return candidaturas.get(id) || null;
+        },
+
+        async listarPorCandidato(candidatoId) {
+            return [...candidaturas.values()].filter(
+                candidatura => candidatura.candidatoId === candidatoId
+            );
+        },
+
+        async listarPorVaga(vagaId) {
+            return [...candidaturas.values()].filter(
+                candidatura => candidatura.vagaId === vagaId
+            );
+        },
+
+        async atualizarStatus(id, novoStatus) {
+            const candidatura = candidaturas.get(id);
+
+            if (!candidatura) return null;
+
+            candidatura.status = novoStatus;
+            candidatura.atualizadaEm = new Date();
+
+            return candidatura;
+        }
+    };
+
+    // 3. Criar o serviço de candidaturas
     const candidaturaService = new CandidaturaService(
         candidaturaRepository,
         usuarioRepository,
@@ -41,69 +94,76 @@ async function testarCandidaturaService() {
         empresaRepository
     );
 
-    // 3. Criar usuário candidato
-    const candidato = await usuarioService.criarUsuario({
+    // 4. Criar candidato de teste
+    const candidato = new Usuario({
+        id: "usuario_candidato_1",
         nome: "Candidato Teste",
         email: "candidato@email.com",
-        senhaHash: "hash_candidato",
         tipo: Usuario.TIPOS.CANDIDATO
     });
 
-    // 4. Criar perfil do candidato
-    const perfil = await perfilRepository.criar({
+    usuarios.set(candidato.id, candidato);
+
+    // 5. Criar perfil do candidato
+    const perfil = new PerfilCandidato({
+        id: "perfil_1",
         usuarioId: candidato.id,
         telefone: "16999999999",
         resumo: "Estudante de desenvolvimento de software",
         habilidades: ["JavaScript", "HTML", "CSS"]
     });
 
+    perfis.set(candidato.id, perfil);
+
     console.log("\nPERFIL CRIADO:");
     console.log(perfil);
 
-    // 5. Criar usuário empresarial
-    const usuarioEmpresa = await usuarioService.criarUsuario({
+    // 6. Criar usuário empresarial
+    const usuarioEmpresa = new Usuario({
+        id: "usuario_empresa_1",
         nome: "Empresa Teste",
         email: "empresa@email.com",
-        senhaHash: "hash_empresa",
         tipo: Usuario.TIPOS.EMPRESA
     });
 
-    // 6. Cadastrar empresa
-    const empresa = await empresaService.criarEmpresa({
+    usuarios.set(usuarioEmpresa.id, usuarioEmpresa);
+
+    // 7. Criar empresa aprovada
+    const empresa = new Empresa({
+        id: "empresa_1",
         usuarioId: usuarioEmpresa.id,
         razaoSocial: "Empresa Teste LTDA",
         nomeFantasia: "Empresa Teste",
         cnpj: "12345678000199",
-        descricao: "Empresa de demonstração"
+        descricao: "Empresa de demonstração",
+        status: Empresa.STATUS.APROVADA
     });
 
-    // 7. Aprovar empresa
-    const administrador = {
-        id: 999,
-        tipo: Usuario.TIPOS.ADMINISTRADOR
-    };
+    empresas.set(empresa.id, empresa);
 
-    await empresaService.aprovarEmpresa(empresa.id, administrador);
+    console.log("\nEMPRESA APROVADA:");
+    console.log(empresa);
 
-    // 8. Criar vaga
-    const vaga = await vagaService.criarVaga({
+    // 8. Criar vaga aberta
+    const vaga = new Vaga({
+        id: "vaga_1",
         empresaId: empresa.id,
         titulo: "Desenvolvedor Júnior",
         descricao: "Vaga para desenvolvedor iniciante.",
         requisitos: ["JavaScript", "HTML", "CSS"],
         salario: 2500,
-        modalidade: "hibrido",
+        modalidade: Vaga.MODALIDADES.HIBRIDO,
         tipoContrato: "CLT",
-        localizacao: "Matão - SP"
+        localizacao: "Matão - SP",
+        status: Vaga.STATUS.ABERTA
     });
 
-    // 9. Publicar vaga
-    await vagaService.publicarVaga(vaga.id, empresa.id);
+    vagas.set(vaga.id, vaga);
 
     console.log("\nVAGA PUBLICADA:");
-    console.log(await vagaService.buscarVagaPorId(vaga.id));
+    console.log(vaga);
 
-    // 10. Criar candidatura
+    // 9. Criar candidatura
     const candidatura = await candidaturaService.criarCandidatura(
         candidato,
         {
@@ -115,7 +175,7 @@ async function testarCandidaturaService() {
     console.log("\nCANDIDATURA CRIADA:");
     console.log(candidatura);
 
-    // 11. Tentar candidatar novamente
+    // 10. Tentar candidatar novamente
     try {
         await candidaturaService.criarCandidatura(candidato, {
             vagaId: vaga.id,
@@ -125,13 +185,13 @@ async function testarCandidaturaService() {
         console.log("\nERRO ESPERADO:", erro.message);
     }
 
-    // 12. Listar candidaturas do candidato
+    // 11. Listar candidaturas do candidato
     console.log("\nMINHAS CANDIDATURAS:");
     console.log(
         await candidaturaService.listarMinhasCandidaturas(candidato)
     );
 
-    // 13. Empresa consultar candidatos da vaga
+    // 12. Empresa consultar candidatos da vaga
     console.log("\nCANDIDATURAS RECEBIDAS PELA EMPRESA:");
     console.log(
         await candidaturaService.listarCandidaturasDaVaga(
@@ -140,18 +200,18 @@ async function testarCandidaturaService() {
         )
     );
 
-    // 14. Empresa atualizar o status
+    // 13. Empresa atualizar o status
     const candidaturaAtualizada =
         await candidaturaService.atualizarStatus(
             usuarioEmpresa,
             candidatura.id,
-            "em_analise"
+            Candidatura.STATUS.EM_ANALISE
         );
 
     console.log("\nCANDIDATURA EM ANÁLISE:");
     console.log(candidaturaAtualizada);
 
-    // 15. Candidato cancelar a própria candidatura
+    // 14. Candidato cancelar a própria candidatura
     const candidaturaCancelada =
         await candidaturaService.cancelarCandidatura(
             candidato,
@@ -161,7 +221,7 @@ async function testarCandidaturaService() {
     console.log("\nCANDIDATURA CANCELADA:");
     console.log(candidaturaCancelada);
 
-    // 16. Testar acesso indevido
+    // 15. Testar acesso indevido
     try {
         await candidaturaService.listarCandidaturasDaVaga(
             candidato,
@@ -170,6 +230,11 @@ async function testarCandidaturaService() {
     } catch (erro) {
         console.log("\nERRO ESPERADO:", erro.message);
     }
+
+    console.log("\nTESTE DE CANDIDATURAS FINALIZADO!");
 }
 
-testarCandidaturaService().catch(console.error);
+testarCandidaturaService().catch(erro => {
+    console.error("\nERRO NO TESTE:", erro);
+    process.exitCode = 1;
+});
