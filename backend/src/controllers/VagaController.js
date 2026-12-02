@@ -13,6 +13,7 @@ class VagaController {
         this.pausar = this.pausar.bind(this);
         this.encerrar = this.encerrar.bind(this);
         this.excluir = this.excluir.bind(this);
+        this.listarTodas = this.listarTodas.bind(this);
     }
 
     async obterEmpresaAutenticada(req) {
@@ -70,6 +71,17 @@ class VagaController {
             });
         }
     }
+
+    async listarTodas(req, res) {
+    try {
+        const vagas = await this.vagaService.listarTodasVagas();
+        return res.status(200).json(vagas);
+    } catch (erro) {
+        return res.status(500).json({
+            mensagem: erro.message
+        });
+    }
+}
 
     async listarAbertas(req, res) {
         try {

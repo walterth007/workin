@@ -8,6 +8,7 @@ class EmpresaController {
         this.listarPendentes = this.listarPendentes.bind(this);
         this.aprovar = this.aprovar.bind(this);
         this.rejeitar = this.rejeitar.bind(this);
+        this.listarAprovadas = this.listarAprovadas.bind(this);
     }
 
     validarId(id) {
@@ -87,6 +88,20 @@ class EmpresaController {
             });
         }
     }
+
+    async listarAprovadas(req, res) {
+    try {
+        const empresas =
+            await this.empresaService.listarEmpresasAprovadas();
+
+        return res.status(200).json(empresas);
+
+    } catch (erro) {
+        return res.status(500).json({
+            mensagem: erro.message
+        });
+    }
+}
 
     async aprovar(req, res) {
         try {

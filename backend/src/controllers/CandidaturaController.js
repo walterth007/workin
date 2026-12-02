@@ -8,6 +8,7 @@ class CandidaturaController {
         this.listarDaVaga = this.listarDaVaga.bind(this);
         this.atualizarStatus = this.atualizarStatus.bind(this);
         this.cancelar = this.cancelar.bind(this);
+        this.listarTodas = this.listarTodas.bind(this);
     }
 
     verificarAutenticacao(req, res) {
@@ -159,6 +160,20 @@ class CandidaturaController {
             });
         }
     }
+    async listarTodas(req, res) {
+    try {
+        if (!this.verificarAutenticacao(req, res)) return;
+
+        const candidaturas =
+            await this.candidaturaService.listarTodasCandidaturas(req.usuario);
+
+        return res.status(200).json(candidaturas);
+    } catch (erro) {
+        return res.status(400).json({
+            mensagem: erro.message
+        });
+    }
+}
 }
 
 module.exports = CandidaturaController;

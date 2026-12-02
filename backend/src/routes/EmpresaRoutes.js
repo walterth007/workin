@@ -20,6 +20,11 @@ module.exports = (empresaController, autenticar, autorizar) => {
         empresaController.listarPendentes
     );
 
+    router.get(
+    "/",
+    empresaController.listarAprovadas
+);
+
     // Usuários autenticados podem consultar um perfil de empresa
     router.get(
         "/:id",

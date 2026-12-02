@@ -43,6 +43,12 @@ module.exports = (candidaturaController, autenticar, autorizar) => {
         autorizar("candidato"),
         candidaturaController.cancelar
     );
-
+// Apenas administradores podem consultar todas as candidaturas
+router.get(
+    "/todas",
+    autenticar,
+    autorizar("administrador"),
+    candidaturaController.listarTodas
+);
     return router;
 };

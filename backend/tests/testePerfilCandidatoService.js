@@ -1,34 +1,87 @@
+const assert = require("node:assert/strict");
 
 const Usuario = require("../src/models/Usuario");
-
-const UsuarioRepository = require("../src/repositories/UsuarioRepository");
-const PerfilCandidatoRepository = require("../src/repositories/PerfilCandidatoRepository");
-
-const UsuarioService = require("../src/services/UsuarioService");
+const PerfilCandidato = require("../src/models/PerfilCandidato");
 const PerfilCandidatoService = require("../src/services/PerfilCandidatoService");
 
 async function testarPerfilCandidatoService() {
-    const usuarioRepository = new UsuarioRepository();
-    const perfilRepository = new PerfilCandidatoRepository();
+    const usuarios = new Map();
+    const perfis = new Map();
+    let proximoId = 1;
 
-    const usuarioService = new UsuarioService(usuarioRepository);
+    const usuarioRepository = {
+        async buscarPorId(id) {
+            return usuarios.get(id) || null;
+        }
+    };
 
-    const perfilService = new PerfilCandidatoService(
+    const perfilRepository = {
+        async criar(dados) {
+            const perfil = new PerfilCandidato({
+                ...dados,
+                id: `perfil_${proximoId++}`
+            });
+
+            perfis.set(perfil.id, perfil);
+            return perfil;
+        },
+
+        async buscarPorUsuarioId(usuarioId) {
+            return [...perfis.values()].find(
+                perfil => perfil.usuarioId === usuarioId
+            ) || null;
+        },
+
+        async atualizar(id, novosDados) {
+            const perfil = perfis.get(id);
+
+            if (!perfil) {
+                throw new Error("Perfil não encontrado.");
+            }
+
+            Object.assign(perfil, novosDados);
+            perfil.atualizadoEm = new Date();
+
+            return perfil;
+        },
+
+        async excluir(id) {
+            const perfil = perfis.get(id);
+
+            if (!perfil) {
+                throw new Error("Perfil não encontrado.");
+            }
+
+            perfis.delete(id);
+            return perfil;
+        }
+    };
+
+    const service = new PerfilCandidatoService(
         perfilRepository,
         usuarioRepository
     );
 
-    const candidato = await usuarioService.criarUsuario({
+    const candidato = new Usuario({
+        id: "candidato_1",
         nome: "Candidato Teste",
         email: "candidato@email.com",
-        senhaHash: "hash_candidato",
         tipo: Usuario.TIPOS.CANDIDATO
     });
 
-    console.log("\nCANDIDATO CRIADO:");
-    console.log(candidato);
+    usuarios.set(candidato.id, candidato);
 
-    const perfil = await perfilService.criarPerfil(candidato, {
+    const empresa = new Usuario({
+        id: "empresa_1",
+        nome: "Empresa Teste",
+        email: "empresa@email.com",
+        tipo: Usuario.TIPOS.EMPRESA
+    });
+
+    usuarios.set(empresa.id, empresa);
+
+    // Criar perfil.
+    const perfil = await service.criarPerfil(candidato, {
         telefone: "16999999999",
         dataNascimento: "2005-05-20",
         endereco: "Matão - SP",
@@ -39,52 +92,133 @@ async function testarPerfilCandidatoService() {
         curriculo: null
     });
 
-    console.log("\nPERFIL CRIADO:");
-    console.log(perfil);
-
-    console.log("\nCONSULTANDO PERFIL:");
-    console.log(await perfilService.buscarMeuPerfil(candidato));
-
-    const perfilAtualizado = await perfilService.atualizarMeuPerfil(
-        candidato,
-        {
-            resumo: "Estudante interessado em desenvolvimento web.",
-            habilidades: ["JavaScript", "HTML", "CSS", "C#", "Node.js"]
-        }
+    assert.ok(perfil.id);
+    assert.equal(perfil.usuarioId, candidato.id);
+    assert.equal(perfil.telefone, "16999999999");
+    assert.deepEqual(
+        perfil.habilidades,
+        ["JavaScript", "HTML", "CSS", "C#"]
     );
 
-    console.log("\nPERFIL ATUALIZADO:");
-    console.log(perfilAtualizado);
+    // Buscar o próprio perfil.
+    const encontrado = await service.buscarMeuPerfil(candidato);
+    assert.equal(encontrado.id, perfil.id);
 
-    try {
-        await perfilService.criarPerfil(candidato, {
-            resumo: "Tentativa de criar outro perfil"
-        });
-    } catch (erro) {
-        console.log("\nERRO ESPERADO:", erro.message);
-    }
-
-    const usuarioEmpresa = await usuarioService.criarUsuario({
-        nome: "Empresa Teste",
-        email: "empresa@email.com",
-        senhaHash: "hash_empresa",
-        tipo: Usuario.TIPOS.EMPRESA
+    // Atualizar perfil.
+    const atualizado = await service.atualizarMeuPerfil(candidato, {
+        resumo: "Estudante interessado em desenvolvimento web.",
+        habilidades: ["JavaScript", "HTML", "CSS", "C#", "Node.js"]
     });
 
-    try {
-        await perfilService.buscarMeuPerfil(usuarioEmpresa);
-    } catch (erro) {
-        console.log("\nERRO ESPERADO:", erro.message);
-    }
+    assert.equal(
+        atualizado.resumo,
+        "Estudante interessado em desenvolvimento web."
+    );
+    assert.ok(atualizado.habilidades.includes("Node.js"));
 
-    console.log("\nEXCLUINDO PERFIL:");
-    console.log(await perfilService.excluirMeuPerfil(candidato));
+    // Impedir criação de perfil duplicado.
+    await assert.rejects(
+        () => service.criarPerfil(candidato, {
+            resumo: "Tentativa duplicada"
+        }),
+        /já possui um perfil/
+    );
 
-    try {
-        await perfilService.buscarMeuPerfil(candidato);
-    } catch (erro) {
-        console.log("\nERRO ESPERADO:", erro.message);
-    }
+    // Validar formato das habilidades na criação.
+    const segundoCandidato = new Usuario({
+        id: "candidato_2",
+        nome: "Segundo Candidato",
+        email: "candidato2@email.com",
+        tipo: Usuario.TIPOS.CANDIDATO
+    });
+
+    usuarios.set(segundoCandidato.id, segundoCandidato);
+
+    await assert.rejects(
+        () => service.criarPerfil(segundoCandidato, {
+            habilidades: "JavaScript"
+        }),
+        /As habilidades devem ser informadas em uma lista/
+    );
+
+    // Validar formato das habilidades na atualização.
+    await assert.rejects(
+        () => service.atualizarMeuPerfil(candidato, {
+            habilidades: "JavaScript"
+        }),
+        /As habilidades devem ser informadas em uma lista/
+    );
+
+    // Impedir atualização sem campos válidos.
+    await assert.rejects(
+        () => service.atualizarMeuPerfil(candidato, {
+            campoInexistente: "valor"
+        }),
+        /Nenhum campo válido/
+    );
+
+    // Impedir acesso por usuário que não é candidato.
+    await assert.rejects(
+        () => service.buscarMeuPerfil(empresa),
+        /Apenas candidatos/
+    );
+
+    // Impedir acesso de usuário inativo.
+    const candidatoInativo = new Usuario({
+        id: "candidato_inativo",
+        nome: "Candidato Inativo",
+        email: "inativo@email.com",
+        tipo: Usuario.TIPOS.CANDIDATO,
+        ativo: false
+    });
+
+    usuarios.set(candidatoInativo.id, candidatoInativo);
+
+    await assert.rejects(
+        () => service.criarPerfil(candidatoInativo, {
+            resumo: "Não deve ser criado"
+        }),
+        /Candidato não encontrado ou inativo/
+    );
+
+    // Impedir acesso de usuário inexistente.
+    const candidatoInexistente = new Usuario({
+        id: "candidato_inexistente",
+        nome: "Inexistente",
+        email: "inexistente@email.com",
+        tipo: Usuario.TIPOS.CANDIDATO
+    });
+
+    await assert.rejects(
+        () => service.buscarMeuPerfil(candidatoInexistente),
+        /Candidato não encontrado ou inativo/
+    );
+
+    // Excluir perfil.
+    const excluido = await service.excluirMeuPerfil(candidato);
+    assert.equal(excluido.id, perfil.id);
+    assert.equal(perfis.has(perfil.id), false);
+
+    // Impedir consulta após exclusão.
+    await assert.rejects(
+        () => service.buscarMeuPerfil(candidato),
+        /Perfil do candidato não encontrado/
+    );
+
+    // Impedir atualização após exclusão.
+    await assert.rejects(
+        () => service.atualizarMeuPerfil(candidato, {
+            resumo: "Tentativa após exclusão"
+        }),
+        /Perfil do candidato não encontrado/
+    );
+
+    console.log("✓ Criação, consulta, atualização e exclusão de perfis.");
+    console.log("✓ Validações de acesso, duplicidade, usuário e habilidades.");
+    console.log("TODOS OS TESTES DO PERFILCANDIDATOSERVICE PASSARAM!");
 }
 
-testarPerfilCandidatoService().catch(console.error);
+testarPerfilCandidatoService().catch(erro => {
+    console.error("ERRO NOS TESTES DE PERFIL:", erro);
+    process.exitCode = 1;
+});

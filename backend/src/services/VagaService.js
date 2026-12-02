@@ -105,7 +105,10 @@ class VagaService {
     async listarVagasAbertas() {
         return await this.vagaRepository.listarAbertas();
     }
-
+// Listar todas as vagas (administrador)
+async listarTodasVagas() {
+    return await this.vagaRepository.listarTodas();
+}
     // Listar vagas de uma empresa
     async listarVagasPorEmpresa(empresaId) {
         if (!empresaId) {

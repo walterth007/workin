@@ -74,6 +74,15 @@ class EmpresaService {
         return empresa;
     }
 
+    // Listar somente empresas aprovadas
+async listarEmpresasAprovadas() {
+    const empresas = await this.empresaRepository.listarTodas();
+
+    return empresas.filter(
+        empresa => empresa.status === Empresa.STATUS.APROVADA
+    );
+}
+
     // Listar empresas pendentes
     async listarEmpresasPendentes() {
         return await this.empresaRepository.listarPendentes();

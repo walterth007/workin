@@ -15,6 +15,12 @@ module.exports = (vagaController, autenticar, autorizar) => {
         vagaController.listarPorEmpresa
     );
 
+    router.get(
+    "/todas",
+    autenticar,
+    autorizar("administrador"),
+    vagaController.listarTodas
+);
     // Qualquer pessoa pode consultar uma vaga específica
     router.get("/:id", vagaController.buscarPorId);
 

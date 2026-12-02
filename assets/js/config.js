@@ -12,7 +12,7 @@
 
   global.WorkIN.CONFIG = Object.freeze({
     API_BASE_URL: 'http://localhost:3000/api',
-    USE_MOCK: false,
-    DEMO_MODE: false
+    USE_MOCK: true,
+    DEMO_MODE: true
   });
 })(window);

@@ -12,92 +12,245 @@
 
   class HttpWorkInRepository {
     constructor(api = global.WorkIN.apiClient) {
-      this.api = api;
-      this.isHttp = true;
-    }
+  this.api = api;
+  this.isHttp = true;
+  this.catalogoLocal = global.WorkIN.WorkInRepository
+    ? new global.WorkIN.WorkInRepository()
+    : null;
+}
 
     /* ---------- Catalogos ---------- */
-    async getSetores() {
-      const list = await this.api.get('/setores');
-      return (Array.isArray(list) ? list : []).map((s) => new Setor(s));
+async getSetores() {
+  if (!this.catalogoLocal) return [];
+  return this.catalogoLocal.getSetores();
+}
+
+   async getEmpresas() {
+  const list = await this.api.get('/empresas');
+  return (Array.isArray(list) ? list : []).map((e) => new Empresa(e));
+}
+
+async getEmpresaById(id) {
+  try {
+    const data = await this.api.get(
+      `/empresas/${encodeURIComponent(id)}`
+    );
+
+    return data ? new Empresa(data) : null;
+  } catch (error) {
+    if (error.message?.includes('404') && this.catalogoLocal) {
+      return this.catalogoLocal.getEmpresaById(id);
     }
 
-    async getEmpresas() {
-      const list = await this.api.get('/empresas');
-      return (Array.isArray(list) ? list : []).map((e) => new Empresa(e));
-    }
+    throw error;
+  }
+}
 
-    async getEmpresaById(id) {
-      const data = await this.api.get(`/empresas/${encodeURIComponent(id)}`);
-      return data ? new Empresa(data) : null;
-    }
+async getPerfilEmpresa(empresaId) {
+  return this.getEmpresaById(empresaId);
+}
 
-    async getPerfilEmpresa(empresaId) {
-      return this.api.get(`/empresas/${encodeURIComponent(empresaId)}/perfil`);
-    }
+/* ---------- Perfil do Candidato ---------- */
 
-    async getEquipe() {
-      return this.api.get('/equipe');
-    }
+async getMeuPerfilCandidato() {
+  return this.api.get('/perfis-candidatos/meu-perfil');
+}
+
+async createPerfilCandidato(data) {
+  return this.api.post('/perfis-candidatos', data);
+}
+
+async updateMeuPerfilCandidato(data) {
+  return this.api.put('/perfis-candidatos/meu-perfil', data);
+}
+
+async deleteMeuPerfilCandidato() {
+  return this.api.delete('/perfis-candidatos/meu-perfil');
+}
+ async getEquipe() {
+  if (!this.catalogoLocal) return [];
+
+  return this.catalogoLocal.getEquipe();
+}
 
     /* ---------- Vagas ---------- */
-    async getTodasVagas() {
-      const list = await this.api.get('/vagas', { incluirTodas: '1' });
-      return (Array.isArray(list) ? list : []).map((v) => new Vaga(v));
-    }
+async getTodasVagas() {
+  const usuario = this.getSessionUser();
 
-    async getVagas(params = null) {
-      const list = await this.api.get('/vagas', params);
-      return (Array.isArray(list) ? list : []).map((v) => new Vaga(v));
-    }
+  let endpoint = '/vagas';
 
-    async getVagasDestaque() {
-      const list = await this.api.get('/vagas/destaque');
-      return (Array.isArray(list) ? list : []).map((v) => new Vaga(v));
-    }
+  if (usuario?.role === 'empresa') {
+    endpoint = '/vagas/minhas-vagas';
+  } else if (usuario?.role === 'admin') {
+    endpoint = '/vagas/todas';
+  }
 
-    async getVagaById(id) {
-      const data = await this.api.get(`/vagas/${encodeURIComponent(id)}`);
-      return data ? new Vaga(data) : null;
-    }
+  const list = await this.api.get(endpoint);
+  return (Array.isArray(list) ? list : []).map((v) => new Vaga(v));
+}
+   async getVagas(params = null) {
+  const list = await this.api.get('/vagas', params);
 
-    async createVaga(data) {
-      const created = await this.api.post('/vagas', data);
-      return new Vaga(created);
-    }
+  if (Array.isArray(list) && list.length > 0) {
+    return list.map((v) => new Vaga(v));
+  }
 
-    async updateVaga(id, patch) {
-      const updated = await this.api.put(`/vagas/${encodeURIComponent(id)}`, patch);
-      return new Vaga(updated);
-    }
+  if (!params && this.catalogoLocal) {
+    return this.catalogoLocal.getVagas();
+  }
 
-    async setVagaStatus(id, status) {
-      return this.api.patch(`/vagas/${encodeURIComponent(id)}/status`, { status });
-    }
+  return [];
+}
 
+  async getVagasDestaque() {
+  return this.getVagas();
+}
+
+   async getVagaById(id) {
+    try {
+        const data = await this.api.get(
+            `/vagas/${encodeURIComponent(id)}`
+        );
+
+        return data ? new Vaga(data) : null;
+
+    } catch (error) {
+        if (error.message?.includes('404') && this.catalogoLocal) {
+            return this.catalogoLocal.getVagaById(id);
+        }
+
+        throw error;
+    }
+}
+
+   async createVaga(data) {
+  const resposta = await this.api.post('/vagas', data);
+  return new Vaga(resposta.vaga || resposta);
+}
+
+  async updateVaga(id, patch) {
+  const resposta = await this.api.put(
+    `/vagas/${encodeURIComponent(id)}`,
+    patch
+  );
+  return new Vaga(resposta.vaga || resposta);
+}
+
+   async setVagaStatus(id, status) {
+  const rotas = {
+    aberta: 'publicar',
+    publicada: 'publicar',
+    pausada: 'pausar',
+    encerrada: 'encerrar'
+  };
+
+  const acao = rotas[String(status).toLowerCase()];
+
+  if (!acao) {
+    throw new Error(`Status de vaga não suportado: ${status}`);
+  }
+
+  const resposta = await this.api.patch(
+    `/vagas/${encodeURIComponent(id)}/${acao}`
+  );
+
+  return resposta.vaga || resposta;
+}
     /* ---------- Candidaturas e Favoritos ---------- */
-    async getCandidaturasLocal(userId = null, email = null) {
-      return this.api.get('/candidaturas', { userId, email });
+ async getCandidaturasLocal() {
+    const usuario = this.getSessionUser();
+
+    if (!usuario) return [];
+
+    if (usuario.role === 'candidato') {
+        const locais = await this.catalogoLocal.getCandidaturasLocal(
+            usuario.uid || usuario.id,
+            usuario.email
+        );
+
+         const resposta = await this.api.get('/candidaturas/minhas-candidaturas');
+        const remotas = Array.isArray(resposta) ? resposta : [];
+
+        return [...locais, ...remotas]; }
+
+    if (usuario.role === 'admin') {
+        const resposta = await this.api.get('/candidaturas/todas');
+        return Array.isArray(resposta) ? resposta : [];
     }
 
-    async saveCandidaturaLocal(candidatura) {
-      return this.api.post('/candidaturas', candidatura);
+    if (usuario.role === 'empresa') {
+        const vagas = await this.api.get('/vagas/minhas-vagas');
+
+        if (!Array.isArray(vagas)) return [];
+
+        const resultados = await Promise.all(
+            vagas.map(vaga =>
+                this.api.get(`/candidaturas/vaga/${encodeURIComponent(vaga.id)}`)
+            )
+        );
+
+        return resultados.flatMap(item =>
+            Array.isArray(item) ? item : []
+        );
     }
 
-    async updateCandidaturaStatus(id, status) {
-      return this.api.patch(`/candidaturas/${encodeURIComponent(id)}/status`, { status });
+    return [];
+}
+
+async saveCandidaturaLocal(candidatura) {
+    const vagaDemo = this.catalogoLocal
+        ? await this.catalogoLocal.getVagaById(candidatura.vagaId)
+        : null;
+
+    if (vagaDemo) {
+        const usuario = this.getSessionUser();
+
+        return this.catalogoLocal.saveCandidaturaLocal({
+            ...candidatura,
+            userId: usuario?.uid || usuario?.id,
+            email: usuario?.email || '',
+            nome: usuario?.nome || usuario?.displayName || '',
+            vagaTitulo: vagaDemo.titulo,
+            empresaNome: vagaDemo.empresaNome,
+            status: 'Enviada',
+            enviadoEm: new Date().toISOString()
+        });
     }
 
+    const resposta = await this.api.post('/candidaturas', {
+        vagaId: candidatura.vagaId,
+        mensagem: candidatura.mensagem || candidatura.apresentacao || ''
+    });
+
+    return resposta.candidatura || resposta;
+}
+
+async updateCandidaturaStatus(id, status) {
+    const resposta = await this.api.patch(
+        `/candidaturas/${encodeURIComponent(id)}/status`,
+        { status }
+    );
+
+    return resposta.candidatura || resposta;
+}
+
+async cancelarCandidatura(id) {
+    const resposta = await this.api.patch(
+        `/candidaturas/${encodeURIComponent(id)}/cancelar`
+    );
+
+    return resposta.candidatura || resposta;
+}
     async getFavoritos(userId = null) {
-      const res = await this.api.get('/favoritos', { userId });
-      return Array.isArray(res) ? res : [];
-    }
+  if (!this.catalogoLocal) return [];
+  return this.catalogoLocal.getFavoritos(userId);
+}
 
-    async toggleFavorito(vagaId) {
-      const res = await this.api.post(`/favoritos/${encodeURIComponent(vagaId)}/toggle`);
-      return Array.isArray(res) ? res : [];
-    }
 
+   async toggleFavorito(vagaId, userId = null) {
+  if (!this.catalogoLocal) return [];
+  return this.catalogoLocal.toggleFavorito(vagaId, userId);
+}
     /* ---------- Candidatos em Destaque (Empresa) ---------- */
     async getCandidatosDestaque(empresaId) {
       const res = await this.api.get(`/empresas/${encodeURIComponent(empresaId)}/destaques`);

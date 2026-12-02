@@ -159,30 +159,50 @@
     }
 
     async registrarCandidatura(formData) {
-      const check = await this.podeCandidatar(formData.vagaId);
-      if (!check.ok) {
+    const check = await this.podeCandidatar(formData.vagaId);
+
+    if (!check.ok) {
         const msgs = {
-          login: 'Entre na sua conta de candidato para se candidatar.',
-          perfil: 'Apenas contas de candidato podem enviar candidaturas.',
-          duplicada: 'Você já se candidatou a esta vaga.'
+            login: 'Entre na sua conta de candidato para se candidatar.',
+            perfil: 'Apenas contas de candidato podem enviar candidaturas.',
+            duplicada: 'Você já se candidatou a esta vaga.'
         };
+
         throw new Error(msgs[check.motivo]);
-      }
-      const user = this.obterUsuarioLogado();
-      const vaga = await this.obterVaga(formData.vagaId);
-      if (!vaga || vaga.status !== 'aberta') throw new Error('Esta vaga não está mais recebendo candidaturas.');
-      const dto = new CandidaturaQuickDTO({
+    }
+
+    const vaga = await this.obterVaga(formData.vagaId);
+
+    if (!vaga || vaga.status !== 'aberta') {
+        throw new Error('Esta vaga não está mais recebendo candidaturas.');
+    }
+
+    const dto = new CandidaturaQuickDTO({
         ...formData,
         vagaTitulo: vaga.titulo,
         empresaNome: vaga.empresaNome
-      }).validate();
-      return this.repository.saveCandidaturaLocal({ ...dto.toPlainObject(), id: `cand_${Date.now()}`, userId: user.uid });
-    }
+    }).validate();
+
+    return this.repository.saveCandidaturaLocal({
+        vagaId: dto.vagaId,
+        mensagem: dto.apresentacao
+    });
+}
 
     async listarCandidaturas() {
       const user = this.obterUsuarioLogado();
       return user ? this.repository.getCandidaturasLocal(user.uid, user.email) : [];
     }
+
+async cancelarCandidatura(candidaturaId) {
+    const user = this._exigirPerfil('candidato');
+
+    if (!candidaturaId) {
+        throw new Error('Candidatura inválida.');
+    }
+
+    return this.repository.cancelarCandidatura(candidaturaId);
+}
 
     async obterFavoritos() {
       const user = this.obterUsuarioLogado();
@@ -222,31 +242,70 @@
     }
 
     async listarVagasDaEmpresa(user = this.obterUsuarioLogado()) {
-      if (!user || user.role !== 'empresa') return [];
-      const [emp, todas] = await Promise.all([
-        this.obterEmpresaLogada(user),
-        this.repository.getTodasVagas()
-      ]);
-      return todas
-        .filter((v) => v.status !== 'removida')
-        .filter((v) => (emp ? v.empresaId === emp.id || v.empresaId === user.uid : v.empresaId === user.uid));
-    }
+  if (!user || user.role !== 'empresa') return [];
 
-    async publicarVaga(raw) {
-      const user = this._exigirPerfil('empresa');
-      const dto = new CreateVagaRequestDTO(raw).validate().toPlainObject();
-      const emp = await this.obterEmpresaLogada(user);
-      return this.repository.createVaga({
-        ...dto,
-        empresaId: emp ? emp.id : user.uid,
-        empresaNome: emp ? emp.nome : user.nome,
-        empresaLogo: emp ? emp.logoUrl : 'assets/img/Logo-WorkIN-Aba-Final.svg',
-        contato: user.email,
-        publicadaHa: 'Hoje',
-        tags: [dto.area, dto.modalidade]
+  const emp = await this.obterEmpresaLogada(user);
+  if (!emp) return [];
+
+  let todas = await this.repository.getTodasVagas();
+
+  // Corrige vagas antigas criadas sem vínculo com a empresa.
+  if (!this.repository.isHttp) {
+    const semVinculo = todas.filter(
+      v => !v.empresaId && String(v.id).startsWith('vaga-u')
+    );
+
+    for (const vaga of semVinculo) {
+      await this.repository.updateVaga(vaga.id, {
+        empresaId: emp.id,
+        empresaNome: emp.nome,
+        empresaLogo: emp.logoUrl || emp.logo || ''
       });
     }
 
+    if (semVinculo.length) {
+      todas = await this.repository.getTodasVagas();
+    }
+  }
+
+  return todas
+    .filter(v => v.status !== 'removida')
+    .filter(v => v.empresaId === emp.id || v.empresaId === user.uid);
+}
+
+        async publicarVaga(raw) {
+  const user = this._exigirPerfil('empresa');
+  const empresa = await this.obterEmpresaLogada(user);
+
+  if (!empresa) {
+    throw new Error('Empresa não encontrada.');
+  }
+
+  const dto = new CreateVagaRequestDTO(raw)
+    .validate()
+    .toPlainObject();
+
+  const vagaCriada = await this.repository.createVaga({
+    empresaId: empresa.id,
+    empresaNome: empresa.nome,
+    empresaLogo: empresa.logoUrl || empresa.logo || '',
+    titulo: dto.titulo,
+    descricao: dto.descricao,
+    requisitos: dto.requisitos,
+    salario: dto.salario,
+    modalidade: String(dto.modalidade).toLowerCase(),
+    tipoContrato: dto.contrato,
+    localizacao: dto.localidade
+  });
+
+  if (!vagaCriada?.id) {
+    throw new Error('A vaga foi criada, mas não foi possível obter seu ID.');
+  }
+
+  await this.repository.setVagaStatus(vagaCriada.id, 'aberta');
+
+  return this.repository.getVagaById(vagaCriada.id);
+}
     async _vagaDaEmpresa(vagaId) {
       const user = this._exigirPerfil('empresa');
       const vagas = await this.listarVagasDaEmpresa(user);
@@ -255,12 +314,19 @@
       return vaga;
     }
 
-    async editarVaga(vagaId, raw) {
+      async editarVaga(vagaId, raw) {
       await this._vagaDaEmpresa(vagaId);
+
       const dto = new CreateVagaRequestDTO(raw).validate().toPlainObject();
+
       return this.repository.updateVaga(vagaId, {
-        ...dto,
-        tags: [dto.area, dto.modalidade]
+        titulo: dto.titulo,
+        descricao: dto.descricao,
+        requisitos: dto.requisitos,
+        salario: dto.salario,
+        modalidade: String(dto.modalidade).toLowerCase(),
+        tipoContrato: dto.contrato,
+        localizacao: dto.localidade
       });
     }
 

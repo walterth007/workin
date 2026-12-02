@@ -204,6 +204,13 @@ class CandidaturaService {
             Candidatura.STATUS.CANCELADA
         );
     }
+    async listarTodasCandidaturas(usuario) {
+    if (!usuario || usuario.tipo !== Usuario.TIPOS.ADMINISTRADOR) {
+        throw new Error("Apenas administradores podem listar todas as candidaturas.");
+    }
+
+    return await this.candidaturaRepository.listarTodas();
+}
 }
 
 module.exports = CandidaturaService;
